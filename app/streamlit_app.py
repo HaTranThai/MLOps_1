@@ -1,35 +1,34 @@
 import os
-import streamlit as st
 import requests
 import pandas as pd
+import streamlit as st
 
-API_URL = os.getenv("API_URL", "http://localhost:8000/predict")
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000/predict")
 
 st.set_page_config(
-    page_title="MLOps Basic UI",
+    page_title="Classification MLOps Demo",
     page_icon="🤖",
     layout="centered"
 )
 
-st.title("🤖 MLOps Basic Prediction App")
+st.title("🤖 Classification Prediction App")
 
-st.markdown(
+st.write(
     """
-    Ứng dụng này minh họa một pipeline MLOps cơ bản.
-
-    Người dùng nhập dữ liệu trên giao diện Streamlit.
-    Sau đó Streamlit gửi request đến FastAPI.
-    FastAPI load model đã huấn luyện và trả về kết quả dự đoán.
+    Demo hệ thống MLOps cơ bản:
+    MLflow Tracking + Model Registry + FastAPI + Streamlit.
     """
 )
+
+st.info("FastAPI sẽ load model từ MLflow Model Registry với alias `champion`.")
 
 st.divider()
 
 st.subheader("Nhập dữ liệu đầu vào")
 
-feature_1 = st.number_input("Feature 1", min_value=0.0, max_value=10.0, value=5.1, step=0.1)
-feature_2 = st.number_input("Feature 2", min_value=0.0, max_value=10.0, value=3.5, step=0.1)
-feature_3 = st.number_input("Feature 3", min_value=0.0, max_value=10.0, value=1.4, step=0.1)
+feature_1 = st.number_input("Feature 1", value=5.1, step=0.1)
+feature_2 = st.number_input("Feature 2", value=3.5, step=0.1)
+feature_3 = st.number_input("Feature 3", value=1.4, step=0.1)
 
 input_data = {
     "feature_1": feature_1,
@@ -46,17 +45,14 @@ if st.button("Dự đoán"):
 
         if response.status_code == 200:
             result = response.json()
-            prediction = result["prediction"]
 
-            st.success(f"Kết quả dự đoán: {prediction}")
+            st.success(f"Kết quả dự đoán: {result['prediction']}")
 
-            if prediction == 0:
-                st.info("Model dự đoán thuộc nhóm 0.")
-            else:
-                st.info("Model dự đoán thuộc nhóm 1.")
+            if "model_uri" in result:
+                st.caption(f"Model URI: {result['model_uri']}")
         else:
             st.error("API trả về lỗi.")
-            st.write(response.text)
+            st.code(response.text)
 
     except requests.exceptions.ConnectionError:
-        st.error("Không kết nối được đến FastAPI.")
+        st.error("Không kết nối được đến FastAPI. Hãy chạy API trước.")

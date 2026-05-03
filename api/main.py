@@ -1,17 +1,17 @@
-import os
-import joblib
+import mlflow.pyfunc
 import pandas as pd
 
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-MODEL_PATH = "models/model.pkl"
+MLFLOW_TRACKING_URI = "http://127.0.0.1:5000"
+MODEL_URI = "models:/classification_model@champion"
 
-app = FastAPI(
-    title="MLOps Basic API",
-    description="API serving model prediction",
-    version="1.0.0"
-)
+mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+
+app = FastAPI()
+
+model = mlflow.pyfunc.load_model(MODEL_URI)
 
 
 class InputData(BaseModel):
@@ -20,19 +20,11 @@ class InputData(BaseModel):
     feature_3: float
 
 
-def load_model():
-    if not os.path.exists(MODEL_PATH):
-        raise FileNotFoundError("Model not found. Please train the model first.")
-    return joblib.load(MODEL_PATH)
-
-
-model = load_model()
-
-
 @app.get("/")
 def home():
     return {
-        "message": "MLOps Basic API is running"
+        "message": "Classification API is running",
+        "model_uri": MODEL_URI
     }
 
 
@@ -47,5 +39,6 @@ def predict(data: InputData):
     prediction = model.predict(input_df)
 
     return {
-        "prediction": int(prediction[0])
+        "prediction": int(prediction[0]),
+        "model_uri": MODEL_URI
     }
