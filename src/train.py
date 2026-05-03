@@ -31,7 +31,8 @@ def train_model():
         max_depth=max_depth,
         random_state=42
     )
-
+    
+    mlflow.set_tracking_uri("file:./mlruns")
     mlflow.set_experiment("mlops-basic-experiment")
 
     with mlflow.start_run():
